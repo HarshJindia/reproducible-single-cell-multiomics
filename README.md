@@ -1,81 +1,45 @@
-# Reproducible single-cell and multi-omics workflows
+# Matched single-cell multi-omics workflows
 
-**Donor-aware statistics · matched modality trajectories · immune repertoire summaries · spatial QC**
+Compare RNA and ATAC program scores on the same matched cells and shared features. Preserve feature coverage and support exploratory visualization of existing Seurat annotations.
 
-A collection of standalone methods adapted from computational biology analysis workflows. The focus is on preserving biological-sample structure, validating cell identifiers, exposing analysis assumptions and producing reusable outputs rather than relying on hard-coded research environments.
+![Synthetic example](examples/output/overview.svg)
 
-![Synthetic example of sample-aware omics workflows](examples/synthetic_output/overview.png)
+*Illustrative synthetic results only; no private research data or unpublished findings.*
 
-*The figure and every example table are generated from a deterministic synthetic dataset. They are illustrative, not unpublished research findings or biological validation.*
+## Repository contents
 
-## Workflows
-
-| Method | Implementation | Key guardrail |
-| --- | --- | --- |
-| Pseudobulk and paired comparisons | [`statistics.py`](omics_workflows/statistics.py), [`paired_edger.R`](R/paired_edger.R) | Sum raw counts by biological replicate; match paired samples |
-| Ranked gene-set analysis | [`rank_genes`](omics_workflows/statistics.py), [`preranked_gsea.R`](R/preranked_gsea.R) | Retain the full valid ranked list, report FDR |
-| RNA/ATAC trajectory comparison | [`trajectories.py`](omics_workflows/trajectories.py) | Same cell IDs, same genes, separate within-modality scaling |
-| Pseudotime inference | [`monocle3_pseudotime.R`](R/monocle3_pseudotime.R) | Explicit root and reachability QC |
-| Immune repertoire overlap | [`repertoire.py`](omics_workflows/repertoire.py) | Never pool clone IDs across samples |
-| Spatial transcriptomics alignment | [`spatial.py`](omics_workflows/spatial.py) | Exact spot identities, explicit coverage |
-| Single-cell visualization | [`seurat_feature_plots.R`](R/seurat_feature_plots.R), [`shiny_app.R`](R/shiny_app.R) | Preserve original annotations; inspect present features |
-| HPC reproducibility | [`demo.sbatch`](hpc/demo.sbatch) | Run tests before executing a job |
+- `multiomics.py`: reusable analysis functions
+- `run_demo.py`: deterministic synthetic demonstration
+- `examples/output/`: generated example figure and tables
+- `tests/`: validation of important edge cases
+- `R/`: optional R workflows
 
 ## Quick start
-
-Python 3.10+ (the synthetic example and Python tests were run in a Python environment using NumPy, pandas, SciPy and Matplotlib):
 
 ```bash
 git clone https://github.com/HarshJindia/reproducible-single-cell-multiomics.git
 cd reproducible-single-cell-multiomics
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python -m examples.run_demo --out results/demo
+python run_demo.py
 ```
 
-The synthetic demonstration writes eight CSV outputs and one overview plot. Committed outputs under [`examples/synthetic_output`](examples/synthetic_output/) illustrate the expected structure without external datasets.
+## Inputs and outputs
 
-## Data contracts
+Normalized cell-by-feature RNA and ATAC matrices; pseudotime series indexed by cell ID; named gene sets. The Seurat and Shiny templates accept a local Seurat object or an embedding table.
 
-The Python functions use wide pandas DataFrames with immutable cell or spot identifiers as the index, columns representing features, and metadata indexed by the same identifiers. Raw pseudobulk input must contain finite integer counts; matched modality scores require normalized feature values. Group-level summaries use named columns rather than fixed cell types or research-specific labels.
+Optional `R/seurat_feature_plots.R` and `R/shiny_app.R` require Seurat, ggplot2, and shiny; these R templates are not runtime-tested here.
 
-| Workflow | Input | Output |
-| --- | --- | --- |
-| `aggregate_counts` | Raw counts, metadata, grouping columns | Retained sample-by-feature counts and group-size QC |
-| `paired_comparison` | One measurement per sample/group/feature | Number of matched pairs, mean/median difference, P, FDR |
-| `rank_genes` | Unique gene IDs, signed effect and P | Deterministic complete ranked list |
-| `matched_program_scores` | Normalized RNA/ATAC matrices, pseudotime, gene sets | Long-format scores, shared feature coverage |
-| `bin_trajectories` | Long-format scores on a common time axis | Bin means, descriptive SE, cell counts |
-| `clonotype_sharing` | Sample, group and opaque clone ID | Within-sample overlap and Jaccard index |
-| `align_spots` | Expression, coordinates | Exact-ID aligned matrices and coverage |
+## Interpretation and limitations
 
-## Optional R workflows
+Separately standardized modalities describe relative variation, not the same absolute measurement. Matching is via exact common IDs. The synthetic plot does not establish biological concordance.
 
-Install Bioconductor packages `edgeR`, `fgsea`, `monocle3` as appropriate, together with `Seurat`, `ggplot2`, and `shiny` for the visualization scripts. Consult the usage header in each script for the input schema. These standalone R examples are provided as templates; this release's execution verification covers the Python package and synthetic demo, not R runtime execution.
+The Python example uses arbitrary identifiers and fixed random seeds; the tests check data integrity, not biological validation. The workflow is adapted from transferable analysis methods, with institution-specific code, sensitive metadata, and research datasets excluded.
 
-For a local embedding explorer:
+[Back to the computational biology portfolio](https://github.com/HarshJindia)
 
-```r
-shiny::runApp(source('R/shiny_app.R')$value)
-```
+## Related projects
 
-Run the demo on a SLURM cluster after configuring the Python environment:
-
-```bash
-sbatch hpc/demo.sbatch
-```
-
-Set account and partition options according to your own cluster. No institutional paths, allocation IDs or credentials are included.
-
-## Interpretation
-
-- Cells are observations within biological replicates, not independent replicates for population-level inference. The Python paired tests operate on sample-level values; edgeR provides a count-based paired design for a formal expression comparison.
-- RNA and ATAC program scores use separately standardized values and are interpretable as relative trajectories within each modality, not absolute cross-modality differences. Pseudotime is an inferred ordering rather than observed elapsed time. Binned cell-level standard errors are descriptive and must not be read as biological-replicate uncertainty.
-- Clonotype overlap is conditional on the provided clone definitions, sampling depth and sample identity. Exact spatial matching avoids silently assigning expression to the wrong spots.
-- Raw P values and FDR are both retained where computed; exploratory nominal significance is not confirmatory evidence.
-
-## Scope and provenance
-
-This project contains portable implementations of transferable methods from prior single-cell analysis work. Original institution-specific scripts, private paths, donor records, gene-set catalogues, sequence data, and research results are not redistributed. The synthetic example uses arbitrary feature and sample names. Additional ligand–target analysis and read-processing workflows require independent data and resource validation before they can be added as reproducible examples.
+For sample-level statistics, see [pseudobulk differential expression](https://github.com/HarshJindia/pseudobulk-differential-expression). For common pseudotime binning, see [trajectory and pseudotime analysis](https://github.com/HarshJindia/trajectory-pseudotime-analysis). The former consolidated portfolio snapshot is preserved in repository history.
