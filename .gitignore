@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.env
+data/
+private/
+results/
+*.rds
+*.h5ad
+*.h5seurat
+*.loom
+*.fastq*
+*.bam
+*.bai
+*.Rhistory
+*.RData
