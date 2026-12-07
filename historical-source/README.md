@@ -1,4 +1,4 @@
-# Reconstructed Ascend source history
+# Reconstructed HPC source history
 
 These are exact, selected excerpts of earlier source files; the complete research scripts, data and private paths are not redistributed.
 
