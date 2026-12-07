@@ -1,6 +1,6 @@
-# Matched single-cell multi-omics workflows
+# Matched single cell multi-omics workflows
 
-Compare RNA and ATAC program scores on the same matched cells and shared features. Preserve feature coverage and support exploratory visualization of existing Seurat annotations.
+This workflow compares RNA and ATAC scores in matching cells. I wanted to keep the common features and make it easy to compare scores or visualize annotations from a Seurat object.
 
 ![Synthetic example](examples/output/overview.svg)
 
@@ -32,11 +32,11 @@ Normalized cell-by-feature RNA and ATAC matrices; pseudotime series indexed by c
 
 Optional `R/seurat_feature_plots.R` and `R/shiny_app.R` require Seurat, ggplot2, and shiny; these R templates are not runtime-tested here.
 
-## Interpretation and limitations
+## Comparing the two modalities
 
-Separately standardized modalities describe relative variation, not the same absolute measurement. Matching is via exact common IDs. The synthetic plot does not establish biological concordance.
+RNA and ATAC are standardized separately, so the scores reflect relative differences within each modality. Cells are matched by their exact IDs. The plot uses simulated data to demonstrate how the comparison works.
 
-The Python example uses arbitrary identifiers and fixed random seeds; the tests check data integrity, not biological validation. The workflow is adapted from transferable analysis methods, with institution-specific code, sensitive metadata, and research datasets excluded.
+The Python demo uses fixed random seeds and simulated IDs. The tests check matching and data handling; they do not validate the biological relationship between RNA and ATAC. No unpublished data or institution-specific code is included.
 
 [Back to the computational biology portfolio](https://github.com/HarshJindia)
 
@@ -44,6 +44,6 @@ The Python example uses arbitrary identifiers and fixed random seeds; the tests 
 
 For sample-level statistics, see [pseudobulk differential expression](https://github.com/HarshJindia/pseudobulk-differential-expression). For common pseudotime binning, see [trajectory and pseudotime analysis](https://github.com/HarshJindia/trajectory-pseudotime-analysis). The former consolidated portfolio snapshot is preserved in repository history.
 
-## Development history
+## Source notes
 
-The underlying research workflow predates this public repository. Related original analysis scripts in the HPC source archive have recorded last-modified dates of **July 20, August 19, September 30, and November 20, 2026**. The portable implementation, synthetic demonstration and documentation were prepared for public release on **December 2, 2026**. Git commits record the portfolio publication and refactoring rather than the dates of the original research. Archive timestamps indicate recorded source-file modification dates, not a complete version history.
+This example was adapted from earlier HPC workflows and uses public or simulated inputs. The [source history](historical-source/README.md) records the original file timestamps; Git commits record the public release.
